@@ -39,11 +39,28 @@ pack_modules_initrd() {
 	local local_modules_file=${1}
 	local local_initrd_file=${2}
 	local local_output=${3}
+	local local_modules_archive
+	local -a local_compressor
+
+	case "${4}" in
+		gzip)
+			local_modules_archive=modules.cpio.gz
+			local_compressor=(gzip -9)
+			;;
+		xz)
+			local_modules_archive=modules.cpio.xz
+			local_compressor=(xz -6 --check=crc32 -c)
+			;;
+		*)
+			echo "ABORT: Compressor not supported: ${4}"
+			return 1
+			;;
+	esac
 
 	mkdir -p modules_dir/usr
-	unpack_tar_file "${local_modules_file}" modules_dir/usr
-	( cd modules_dir && find . | cpio -o -H newc -R +0:+0 | gzip -9 ) > modules.cpio.gz
-	cat "${local_initrd_file}" modules.cpio.gz > "${local_output}"
+	unpack_tar_file "${local_modules_file}" modules_dir/usr || return 1
+	( cd modules_dir && find . | cpio -o -H newc -R +0:+0 | "${local_compressor[@]}" ) > "${local_modules_archive}" || return 1
+	cat "${local_initrd_file}" "${local_modules_archive}" > "${local_output}"
 }
 
 curl_me() {
