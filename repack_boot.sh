@@ -111,7 +111,7 @@ case ${TARGET} in
 				initrd_filename="initrd.img"
 				;;
 			dragonboard-845c|qrb5165-rb5)
-				pack_modules_initrd "${MODULES_FILE}" "${INITRD_FILE}" final-initrd.cpio.gz
+				pack_modules_initrd "${MODULES_FILE}" "${INITRD_FILE}" final-initrd.cpio.gz gzip || exit 1
 				initrd_filename="final-initrd.cpio.gz"
 				;;
 		esac
@@ -200,8 +200,8 @@ case ${TARGET} in
 		;;
 	gs101-oriole)
 		echo "androidboot.boot_devices=14700000.ufs" | tee vendor-bootconfig.img
-		pack_modules_initrd "${MODULES_FILE}" "${INITRD_FILE}" initramfs.platform.cpio.gz
-		initrd_filename="initramfs.platform.cpio.gz"
+		pack_modules_initrd "${MODULES_FILE}" "${INITRD_FILE}" initramfs.platform.cpio xz || exit 1
+		initrd_filename="initramfs.platform.cpio"
 		console_cmdline="console=tty0 console=ttyMSM0,115200n8 earlycon"
 		cmdline_extra="clk_ignore_unused pd_ignore_unused"
 		cmdline="root=PARTLABEL=userdata rw rootwait debug ${console_cmdline} ${cmdline_extra}"
